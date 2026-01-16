@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ADD COLUMN "referred_by" text;

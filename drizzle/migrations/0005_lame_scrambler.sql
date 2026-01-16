@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ALTER COLUMN "paid_tier" DROP DEFAULT;

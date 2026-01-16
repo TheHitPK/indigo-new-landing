@@ -1,0 +1,234 @@
+---
+import InvitationsList from '../components/invitations/InvitationsList.astro';
+import Layout from '@/layouts/Layout.astro';
+const origin = Astro.url.origin;
+const TIERS = [
+  { name: 'Regular Ticket', tickets: 1 },
+  { name: 'Indigo Supporter', tickets: 2 },
+  { name: 'Spotlight Sponsor', tickets: 4 },
+  { name: 'Presenting Sponsor', tickets: 5 },
+];
+---
+
+<Layout>
+  <section class="min-h-screen bg-white flex flex-col items-center py-8 gap-8">
+    <div class="w-full max-w-11/12 flex flex-col gap-8 items-center justify-center">
+      <div class="flex flex-col items-center gap-2 mb-6 text-center">
+        <img src="/bh-white-iso.svg" alt="BH Fashion Show" class="h-10 sm:h-16 invert" loading="lazy" />
+        <p class="text-gray-600 text-sm sm:text-base">Requested Invitations</p>
+      </div>
+      <InvitationsList />
+    </div>
+    <div class="w-full max-w-5xl flex flex-col sm:flex-row gap-3 justify-center items-center">
+      <button
+        id="send-btn"
+        class="bg-black text-white px-6 py-2 rounded hover:bg-white hover:text-black border border-black transition-colors w-full sm:w-auto"
+        onclick="sendInvitations(false)"
+      >
+        Send invitations
+      </button>
+      <button
+        id="direct-invite-btn"
+        class="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-white hover:text-indigo-600 border border-indigo-600 transition-colors w-full sm:w-auto"
+        onclick="openDirectInviteModal()"
+      >
+        Direct Invitation
+      </button>
+      <button
+        id="export-excel-btn"
+        class="bg-green-600 text-white px-6 py-2 rounded hover:bg-white hover:text-green-600 border border-green-600 transition-colors w-full sm:w-auto"
+        onclick="exportInvitationsToExcel()"
+      >
+        Export to Excel
+      </button>
+    </div>
+    <div id="send-result" class="w-full max-w-5xl text-sm text-gray-700"></div>
+
+    <!-- Modal Direct Invitation -->
+    <div id="direct-invite-modal" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-lg shadow-lg p-8 max-w-md w-full relative">
+        <button
+          type="button"
+          class="absolute top-2 right-2 text-gray-500 hover:text-black text-xl"
+          onclick="closeDirectInviteModal()">&times;</button
+        >
+        <h2 class="text-xl font-bold mb-4 text-indigo-700">Direct Invitation</h2>
+        <form id="direct-invite-form" class="flex flex-col gap-4" style="transition:opacity 0.3s">
+          <input
+            type="text"
+            name="name"
+            required
+            placeholder="Name"
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          />
+          <input
+            type="text"
+            name="lastname"
+            required
+            placeholder="Last Name"
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          />
+          <input
+            type="text"
+            name="business"
+            required
+            placeholder="Business/Organization"
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          />
+          <input
+            type="text"
+            name="position"
+            required
+            placeholder="Position"
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          />
+          <input
+            type="email"
+            name="email"
+            required
+            placeholder="Email"
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          />
+          <select
+            name="tier"
+            required
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          >
+            <option value="">Select Tier</option>
+            {
+              TIERS.map((t) => (
+                <option value={t.name}>
+                  {t.name} ({t.tickets} ticket{t.tickets > 1 ? 's' : ''})
+                </option>
+              ))
+            }
+          </select>
+          <input
+            type="text"
+            name="eventName"
+            required
+            placeholder="Event Name"
+            class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-indigo-600 focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+          />
+          <button
+            type="submit"
+            class="w-full bg-indigo-600 text-white py-3 rounded font-semibold text-lg hover:bg-white hover:text-indigo-600 border border-indigo-600 transition"
+          >
+            Send Direct Invitation
+          </button>
+        </form>
+        <div id="direct-invite-result" class="mt-4 text-sm"></div>
+        <div id="direct-invite-ticket" class="mt-4"></div>
+      </div>
+    </div>
+
+    <script is:inline>
+      /* eslint-disable */
+      // @ts-nocheck
+      document.addEventListener('astro:page-load', () => {
+        window.sendInvitations = async function (dry) {
+          const sendBtn = document.getElementById('send-btn');
+          const out = document.getElementById('send-result');
+          if (!sendBtn || !out) return;
+
+          sendBtn.disabled = true;
+          const prevTextSend = sendBtn.textContent || '';
+          sendBtn.textContent = 'Sending…';
+          out.textContent = '';
+          try {
+            const url = `${origin}/api/send-invitations` + (dry ? '?dry=1' : '');
+            const res = await fetch(url, { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.message || 'Request failed');
+            const errorsBlock =
+              data.errors && data.errors.length
+                ? `<div class="mt-2"><div class="font-medium">Errores:</div><pre class="text-xs overflow-auto">${data.errors.map((e) => e.email + ': ' + e.error).join('\n')}</pre></div>`
+                : '';
+            out.innerHTML = `
+              <div class="mt-2 p-3 rounded border border-green-300 bg-green-50">
+                <div class="font-semibold text-green-800">${dry ? 'Dry-run OK' : 'Emails sent'}</div>
+                <ul class="list-disc ml-5 mt-1">
+                  <li>Total in DB: <strong>${data.total}</strong></li>
+                  <li>Accepted: <strong>${data.acceptedCount}</strong></li>
+                  <li>Sent: <strong class="text-green-700">${data.sent}</strong></li>
+                  <li>Failed: <strong class="text-red-700">${data.failed}</strong></li>
+                </ul>
+                ${errorsBlock}
+              </div>`;
+          } catch (err) {
+            const message = err && err.message ? err.message : 'Error';
+            out.innerHTML = `<div class="mt-2 p-3 rounded border border-red-300 bg-red-50 text-red-800">${message}</div>`;
+          } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = prevTextSend;
+          }
+        };
+
+        window.openDirectInviteModal = function () {
+          document.getElementById('direct-invite-modal').classList.remove('hidden');
+          document.getElementById('direct-invite-form').classList.remove('hidden');
+          document.getElementById('direct-invite-ticket').innerHTML = '';
+          document.getElementById('direct-invite-result').textContent = '';
+        };
+        window.closeDirectInviteModal = function () {
+          document.getElementById('direct-invite-modal').classList.add('hidden');
+          document.getElementById('direct-invite-form').classList.remove('hidden');
+          document.getElementById('direct-invite-result').textContent = '';
+          document.getElementById('direct-invite-ticket').innerHTML = '';
+        };
+
+        document.getElementById('direct-invite-form').onsubmit = async function (e) {
+          e.preventDefault();
+          const form = e.target;
+          const result = document.getElementById('direct-invite-result');
+          const ticketDiv = document.getElementById('direct-invite-ticket');
+          result.textContent = '';
+          ticketDiv.innerHTML = '';
+          result.textContent = 'Sending...';
+          try {
+            const data = Object.fromEntries(new FormData(form));
+            const res = await fetch(`${origin}/api/direct-invitation`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(data),
+            });
+            const json = await res.json();
+            if (!res.ok || !json.ok) throw new Error(json.message || 'Request failed');
+            result.textContent = 'Invitation sent and confirmed!';
+            form.classList.add('hidden'); // Oculta el formulario al mostrar el ticket
+            if (json.ticket) {
+              ticketDiv.innerHTML = `
+                <div class="mt-4 flex flex-col items-center">
+                  <span class="mb-2 text-green-700 font-semibold">Ticket generated:</span>
+                  <img src="${json.ticket}" alt="Invitation Ticket" class="rounded shadow max-w-xs" />
+                  <span class="mt-2 text-xs text-gray-500">This ticket has also been sent by email.</span>
+                </div>
+              `;
+            }
+            form.reset();
+          } catch (err) {
+            result.textContent = err.message || 'Error sending invitation.';
+          }
+        };
+
+        window.exportInvitationsToExcel = async function () {
+          try {
+            const res = await fetch(`${origin}/api/export-invitations`, { method: 'GET' });
+            if (!res.ok) throw new Error('Failed to export invitations');
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'invitations.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+          } catch (err) {
+            alert('Error exporting invitations: ' + (err.message || err));
+          }
+        };
+      });
+    </script>
+  </section>
+</Layout>

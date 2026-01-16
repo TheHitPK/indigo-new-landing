@@ -1,0 +1,87 @@
+---
+const images = [
+  'BR6_7522.JPG',
+  'BR6_7558.JPG',
+  'BR6_7696.JPG',
+  'BR6_7762.JPG',
+  'BR6_7989.JPG',
+  'BR6_8021.JPG',
+  'ME622473.JPG',
+  'ME622509.JPG',
+  'ME622543 (1).JPG',
+  'ME622770 (1).JPG',
+  'ME622893.JPG',
+  'ME623104.JPG',
+];
+const polaroids = Array.from({ length: 8 }).map((_, i) => {
+  const angle = ((i * 37) % 21) - 10;
+  const y = ((i * 53) % 49) - 24;
+  const img = images[i % images.length];
+  return { angle, y, img };
+});
+---
+
+<section
+  id="event-cocktail-reception"
+  class="h-screen text-white flex flex-col items-center justify-center gap-8 sm:gap-1 overflow-hidden bg-[url('/bh-bg.png')] bg-cover bg-no-repeat bg-center"
+>
+  <div class="flex flex-col items-center lg:justify-between w-full max-w-7xl h-full lg:flex-row px-8 lg:px-0">
+    <div class="flex flex-col items-center w-full max-w-xl py-8">
+      <span class="text-base font-semibold text-white bg-black/70 px-4 py-2 rounded mb-2">
+        Thursday, September 25th, 2025
+      </span>
+      <h2 class="text-5xl font-light lg:text-6xl py-4 lg:py-0 text-center">International Cocktail Reception</h2>
+      <div id="countdown" class="text-lg font-semibold text-indigo-200 mt-2 bg-black/60 px-4 py-2 rounded"></div>
+    </div>
+    <div class="flex flex-col items-center justify-center gap-4 lg:gap-2 lg:items-start lg:justify-start">
+      <h2 class="text-2xl font-light">An Exclusive Night of Elegance & Connections</h2>
+      <p class="max-w-sm text-justify">
+        Join us for a private cocktail party where style, sophistication, and opportunity meet. This invitation-only
+        event brings together visionaries, tastemakers, and those who define the future of fashion.
+      </p>
+      <a
+        href="/get-your-invitation?event=International%20Cocktail%20Reception"
+        class="w-full sm:w-1/2 flex items-center justify-center border text-nowrap bg-white rounded-md text-black h-12 px-4 hover:bg-black hover:text-white"
+        >REQUEST INVITATION</a
+      >
+    </div>
+  </div>
+  <div class="flex-row flex h-full justify-center items-center overflow-hidden pt-0">
+    {
+      polaroids.map(({ angle, y, img }) => (
+        <div
+          class="h-42 w-30 sm:h-72 sm:w-64 bg-white flex items-center justify-center"
+          style={`transform: rotate(${angle}deg) translateY(${y}px);`}
+        >
+          <img
+            src={`/carrousel-hero/${img}`}
+            alt={`Polaroid ${img}`}
+            class="h-38 w-28 sm:h-64 sm:w-60 object-cover rounded"
+            loading="lazy"
+          />
+        </div>
+      ))
+    }
+  </div>
+  <script>
+    // Vanilla JS countdown
+    function updateCountdown() {
+      const eventDate = new Date('2025-09-25T19:00:00-07:00');
+      const now = new Date();
+      const diff = eventDate.getTime() - now.getTime();
+      const el = document.getElementById('countdown');
+      if (!el) return;
+      if (diff <= 0) {
+        el.textContent = 'Event started!';
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+      el.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+  </script>
+</section>

@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ADD COLUMN "event_name" text DEFAULT 'BH Fashion Show';

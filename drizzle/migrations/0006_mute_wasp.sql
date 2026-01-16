@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ADD COLUMN "tickets_quantity" integer DEFAULT 1;

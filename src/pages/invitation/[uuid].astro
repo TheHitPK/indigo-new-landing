@@ -1,0 +1,63 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { db } from '@/db/db';
+import { invitations } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+const { uuid } = Astro.params;
+const [invitation] = await db
+  .select()
+  .from(invitations)
+  .where(eq(invitations.uuid, String(uuid)));
+---
+
+<Layout>
+  {
+    invitation ? (
+      !invitation.is_accepted ? (
+        <section class="max-w-lg mx-auto mt-12 bg-white rounded-xl shadow p-8 text-center">
+          <h1 class="text-2xl font-bold mb-4 text-red-700">Access Denied</h1>
+          <p class="text-gray-700">
+            This invitation was not accepted.
+            <br />
+            Therefore, access to the event is not permitted for this guest.
+          </p>
+        </section>
+      ) : (
+        <section class="max-w-lg mx-auto mt-12 bg-white shadow p-8 text-left">
+          <h1 class="text-2xl font-bold mb-2 text-indigo-900">Invitation found</h1>
+          <h2 class="text-xl font-semibold mb-4 text-indigo-700">{invitation.event_name}</h2>
+          <p class="mb-2 text-lg text-gray-700">
+            <span class="font-semibold">Name:</span>
+            <span class="ml-2">
+              {invitation.name} {invitation.lastname}
+            </span>
+          </p>
+          <p class="mb-2 text-lg text-gray-700">
+            <span class="font-semibold">Position:</span>
+            <span class="ml-2">{invitation.position}</span>
+          </p>
+          <p class="mb-2 text-lg text-gray-700">
+            <span class="font-semibold">Organization:</span>
+            <span class="ml-2">{invitation.businessName}</span>
+          </p>
+          <p class="mb-2 text-lg text-gray-700">
+            <span class="font-semibold">Invitation type:</span>
+            <span class="ml-2">{invitation.paid_tier || 'Not Confirmed'}</span>
+          </p>
+          <p class="mb-2 text-lg text-gray-700">
+            <span class="font-semibold">Tickets:</span>
+            <span class="ml-2">{invitation.tickets_quantity || 'Not Confirmed'}</span>
+          </p>
+          <p class="mt-4 text-sm text-gray-500">
+            Invitation ID: <span class="font-mono text-indigo-700">{invitation.uuid}</span>
+          </p>
+        </section>
+      )
+    ) : (
+      <section class="max-w-lg mx-auto mt-12 bg-white rounded-xl shadow p-8 text-center">
+        <h1 class="text-2xl font-bold mb-4 text-red-700">Invitation not found</h1>
+        <p class="text-gray-700">Check the QR code or contact the organization.</p>
+      </section>
+    )
+  }
+</Layout>

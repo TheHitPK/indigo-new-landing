@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeroSection from '@/components/home/HeroSection.astro';
+import CuratedByIndigoGroup from '@/components/home/CuratedByIndigoGroup.astro';
+import Collapsible from '@/components/home/Collapsible.astro';
+import ModelCastingCall from '@/components/home/ModelCastingCall.astro';
+
+export const prerender = true;
+---
+<Layout>
+  <HeroSection />
+  <CuratedByIndigoGroup />
+  <Collapsible />
+  <ModelCastingCall />
+</Layout>

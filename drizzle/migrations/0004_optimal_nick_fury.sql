@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ADD COLUMN "paid_tier" text DEFAULT 'Regular Ticket';

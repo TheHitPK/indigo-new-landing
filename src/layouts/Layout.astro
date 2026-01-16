@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>BH Fashion Show</title>
+    <ClientRouter />
+  </head>
+  <body class="bg-black font-lato">
+    <Header />
+    <slot />
+    <Footer />
+  </body>
+</html>

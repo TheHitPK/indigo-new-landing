@@ -1,0 +1,93 @@
+---
+import Image from 'astro/components/Image.astro';
+
+const isHome = Astro.url.pathname === '/';
+---
+
+<header
+  class="bg-black min-h-[14vh] flex flex-col md:flex-row items-center md:justify-between text-white px-4 md:px-24 py-4 sticky top-0 z-50"
+>
+  <!-- Mobile: barra superior con logo a la izquierda y hamburguesa a la derecha -->
+  <div class="w-full flex items-center justify-between lg:hidden px-4 m-auto">
+    <a href="/">
+      <Image src="/bh-white.svg" alt="Logo" width={40} height={40} class={'w-24 h-24'} />
+    </a>
+    <button id="burger-btn" type="button" aria-label="Abrir menú" class="flex items-center justify-center">
+      <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Desktop: logo y menú en el orden original -->
+  <div class="hidden lg:flex items-center gap-32">
+    <a href="/about" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>About</span> </a>
+    <a href="/#event-cocktail-reception" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"
+      ><span>Events</span>
+    </a>
+  </div>
+  <div id="header-logo" class="hidden lg:hidden lg:order-none lg:w-auto my-4 ml-8 lg:my-0">
+    <Image src="/bh-white.svg" alt="Logo" width={40} height={40} class={'w-24 h-24'} />
+  </div>
+  {
+    !isHome && (
+      <div class="hidden lg:flex lg:order-none lg:w-auto my-4 ml-8 lg:my-0">
+        <a href="/">
+          <Image src="/bh-white.svg" alt="Logo" width={40} height={40} class={'w-24 h-24'} />
+        </a>
+      </div>
+    )
+  }
+  <nav id="main-menu" class="hidden lg:flex items-center gap-32">
+    <a href="/models" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>Models</span></a>
+    <a href="/schedule" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>Schedule</span> </a>
+  </nav>
+
+  <!-- Menú hamburguesa desplegable en mobile -->
+  <nav
+    id="main-menu-mobile"
+    class="hidden fixed left-0 top-[14vh] h-[90vh] w-full flex flex-col justify-center items-center gap-8 transition-all duration-300 bg-black z-10 lg:hidden"
+  >
+    <a href="/about" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>About</span> </a>
+    <a href="/team" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>Team</span> </a>
+    <a href="/models" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>Models</span></a>
+    <a href="/schedule" class="text-xl hover:text-shadow hover:shadow-white hover:shadow-2xs"><span>Schedule</span> </a>
+  </nav>
+</header>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    // Menú hamburguesa
+    const burgerBtn = document.getElementById('burger-btn');
+    const mainMenu = document.getElementById('main-menu-mobile');
+    if (burgerBtn && mainMenu) {
+      burgerBtn.addEventListener('click', () => {
+        mainMenu.classList.toggle('hidden');
+      });
+      mainMenu.querySelectorAll('a,button').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (window.innerWidth < 769) mainMenu.classList.add('hidden');
+        });
+      });
+    }
+
+    // Mostrar logo del Header solo cuando el del HeroSection no está visible
+    const headerLogo = document.getElementById('header-logo');
+    const heroLogo = document.getElementById('hero-logo');
+    if (!headerLogo || !heroLogo) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            headerLogo.classList.add('lg:hidden');
+          } else {
+            headerLogo.classList.remove('lg:hidden');
+            headerLogo.classList.add('lg:flex');
+          }
+        });
+      },
+      { threshold: 0.9 }
+    );
+    observer.observe(heroLogo);
+  });
+</script>

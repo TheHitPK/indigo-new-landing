@@ -1,0 +1,194 @@
+<section class="w-full mx-auto min-h-[70vh]" id="accordion">
+  <div id="dynamic-row" class="flex w-full min-h-[70vh] items-stretch sm:flex-row flex-col"></div>
+</section>
+
+<script is:inline>
+  const panels = [
+    { title: 'SWIMWEAR', content: 'Bold silhouettes and coastal edge' },
+    { title: 'SPORTWEAR', content: 'motion refined' },
+    { title: 'CASUAL', content: 'relaxed yet elevated' },
+    { title: 'ELEGANT', content: 'the finale: timeless poise and precision' },
+  ];
+
+  // Función para aplicar animación de desplazamiento
+  function slideButton(button, targetX, targetY, duration = 500) {
+    return new Promise((resolve) => {
+      button.style.transition = `transform ${duration}ms cubic-bezier(0.4,0,0.2,1)`;
+      button.style.transform = `translate(${targetX}px, ${targetY}px)`;
+
+      setTimeout(() => {
+        resolve();
+      }, duration);
+    });
+  }
+
+  function renderRow(activeIdx) {
+    const row = document.getElementById('dynamic-row');
+    if (!row) return;
+    row.innerHTML = '';
+
+    const isMobile = window.innerWidth < 768;
+
+    // Botones antes del activo
+    for (let i = 0; i < activeIdx; i++) {
+      const btn = document.createElement('button');
+      btn.className = isMobile
+        ? 'w-full h-16 text-white bg-black panel-btn border-b border-white flex flex-row justify-center items-center'
+        : 'w-16 h-full text-white bg-black panel-btn border-r border-white flex flex-col justify-center items-center rotate-180';
+      btn.setAttribute('data-panel', (i + 1).toString());
+      btn.style.writingMode = isMobile ? 'horizontal-tb' : 'vertical-rl';
+      btn.innerHTML = `<p class="flex flex-row justify-between w-full h-full items-center px-8 font-light"><span class="text-3xl">${panels[i].title}</span> <span class="text-3xl">✦</span></p>`;
+      btn.addEventListener('click', () => renderRow(i));
+
+      // Hover effects
+      btn.addEventListener('mouseenter', () => {
+        btn.classList.remove('bg-black', 'text-white');
+        btn.classList.add('bg-white', 'text-black');
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.classList.remove('bg-white', 'text-black');
+        btn.classList.add('bg-black', 'text-white');
+      });
+
+      row.appendChild(btn);
+    }
+
+    // Contenido animado
+    const prevIdx = window.__prevPanelIdx;
+    const animateContent = typeof prevIdx === 'number' && prevIdx !== activeIdx;
+    window.__prevPanelIdx = activeIdx;
+
+    const contentDiv = document.createElement('div');
+    if (animateContent) {
+      contentDiv.className = isMobile
+        ? 'w-full transition-all duration-800 bg-gray-100 flex items-center justify-center opacity-0 translate-y-8'
+        : 'flex-1 transition-all duration-800 bg-gray-100 flex items-center justify-center opacity-0 translate-x-8';
+    } else {
+      contentDiv.className = isMobile
+        ? 'w-full bg-gray-100 flex items-center justify-center'
+        : 'flex-1 bg-gray-100 flex items-center justify-center';
+    }
+
+    contentDiv.style.backgroundImage = "url('./accordion-bg.png')";
+    contentDiv.style.backgroundSize = 'cover';
+    contentDiv.style.backgroundPosition = 'center';
+    contentDiv.style.backgroundRepeat = 'no-repeat';
+
+    contentDiv.innerHTML = `
+      <div class="text-white py-20 px-10 w-full h-full flex flex-col justify-between">
+        <h2 class="text-5xl sm:text-6xl my-8 text-center w-full font-light">A Journey Through Design</h2> 
+        <div>
+          <h3 class='text-3xl sm:text-5xl font-semibold mb-2 uppercase'>${panels[activeIdx].title}</h3>
+          <p class='text-4xl sm:text-6xl font-extralight uppercase'>${panels[activeIdx].content}</p>
+        </div>
+      </div>
+    `;
+
+    row.appendChild(contentDiv);
+
+    if (animateContent) {
+      setTimeout(() => {
+        if (isMobile) {
+          contentDiv.classList.remove('opacity-0', 'translate-y-8');
+          contentDiv.classList.add('opacity-100', 'translate-y-0');
+        } else {
+          contentDiv.classList.remove('opacity-0', 'translate-x-8');
+          contentDiv.classList.add('opacity-100', 'translate-x-0');
+        }
+      }, 10);
+    }
+
+    // Botón activo con animación de desplazamiento
+    const btnActive = document.createElement('button');
+    btnActive.className = isMobile
+      ? 'w-full h-16 text-black panel-btn bg-white border-b border-gray-700 flex flex-row justify-center items-center'
+      : 'w-16 h-full text-black panel-btn bg-white border-r border-gray-700 flex flex-col justify-center items-center rotate-180';
+
+    btnActive.setAttribute('data-panel', (activeIdx + 1).toString());
+    btnActive.style.writingMode = isMobile ? 'horizontal-tb' : 'vertical-rl';
+    btnActive.innerHTML = `
+      <p class="flex flex-row justify-between w-full h-full items-center px-8 font-light">
+        <span class="text-3xl">${panels[activeIdx].title}</span> 
+        <span class="text-3xl">✦</span>
+      </p>
+      <span class="sr-only">Activo</span>
+    `;
+
+    btnActive.addEventListener('click', () => renderRow(activeIdx));
+
+    // Hover effects para el botón activo
+    btnActive.addEventListener('mouseenter', () => {
+      btnActive.classList.remove('bg-white', 'text-black');
+      btnActive.classList.add('bg-black', 'text-white');
+    });
+    btnActive.addEventListener('mouseleave', () => {
+      btnActive.classList.remove('bg-black', 'text-white');
+      btnActive.classList.add('bg-white', 'text-black');
+    });
+
+    // ANIMACIÓN DE DESPLAZAMIENTO
+    if (!isMobile && typeof prevIdx === 'number' && prevIdx !== activeIdx) {
+      // Calcular la dirección y distancia del desplazamiento
+      const direction = activeIdx > prevIdx ? 1 : -1;
+      const slideDistance = 100 * direction;
+
+      // Aplicar posición inicial fuera de la vista
+      btnActive.style.transform = `translateX(${slideDistance}px)`;
+      btnActive.style.opacity = '0';
+      btnActive.style.transition = 'transform 0.6s cubic-bezier(0.4,0,0.2,1), opacity 0.6s ease';
+
+      // Agregar el botón al DOM
+      row.appendChild(btnActive);
+
+      // Iniciar animación después de un pequeño retraso
+      setTimeout(() => {
+        btnActive.style.transform = 'translateX(0)';
+        btnActive.style.opacity = '1';
+      }, 50);
+    } else {
+      // Sin animación para móvil o primera carga
+      row.appendChild(btnActive);
+    }
+
+    // Botones después del activo
+    for (let i = activeIdx + 1; i < panels.length; i++) {
+      const btn = document.createElement('button');
+      btn.className = isMobile
+        ? 'w-full h-16 text-black panel-btn bg-white border-b border-gray-700 flex flex-row justify-center items-center'
+        : 'w-16 h-full text-black panel-btn bg-white border-r border-gray-700 flex flex-col justify-center items-center rotate-180';
+      btn.setAttribute('data-panel', (i + 1).toString());
+      btn.style.writingMode = isMobile ? 'horizontal-tb' : 'vertical-rl';
+      btn.innerHTML = `<p class="flex flex-row justify-between w-full h-full items-center px-8 font-light"><span class="text-3xl">${panels[i].title}</span> <span class="text-3xl">✦</span></p>`;
+      btn.addEventListener('click', () => renderRow(i));
+
+      // Hover effects
+      btn.addEventListener('mouseenter', () => {
+        btn.classList.remove('bg-white', 'text-black');
+        btn.classList.add('bg-black', 'text-white');
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.classList.remove('bg-black', 'text-white');
+        btn.classList.add('bg-white', 'text-black');
+      });
+
+      row.appendChild(btn);
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    let currentIdx = 0;
+    window.__prevPanelIdx = undefined; // Inicializar como undefined para primera carga
+    renderRow(currentIdx);
+
+    window.addEventListener('resize', () => {
+      renderRow(currentIdx);
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.panel-btn');
+      if (btn && btn.hasAttribute('data-panel')) {
+        currentIdx = parseInt(btn.getAttribute('data-panel')) - 1;
+      }
+    });
+  });
+</script>

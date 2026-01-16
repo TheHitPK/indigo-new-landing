@@ -1,0 +1,157 @@
+---
+const eventName = Astro.url.searchParams.get('event');
+const origin = Astro.url.origin;
+
+const jsGlobals = `window.eventName = ${JSON.stringify(eventName)};`;
+---
+
+<form
+  id="invitation-form"
+  method="post"
+  class="max-w-3xl mx-auto flex flex-col gap-4 p-8 border bg-white shadow-md sm:p-6"
+>
+  <div class="flex justify-center mb-4 gap-4 flex-col items-center">
+    <img src="/bh-fashion-show-black.svg" alt="BH Fashion Show Logo" class="h-12 w-auto sm:h-24" />
+    <h2 class="font-semibold">{eventName || 'BH Fashion Show'}</h2>
+  </div>
+  <p class="text-center text-md mt-4 max-w-md mx-auto text-muted">Request your invitation</p>
+  <div class="flex flex-col w-full">
+    <label for="name" class="mb-1 text-base font-medium text-gray-700 text-left w-full">Name</label>
+    <input
+      type="text"
+      name="name"
+      id="name"
+      placeholder="Enter your name"
+      required
+      class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-black focus:ring-0 focus:outline-none outline-none rounded-none shadow-none"
+      style="outline: none; box-shadow: none;"
+    />
+  </div>
+  <div class="flex flex-col w-full">
+    <label for="lastname" class="mb-1 text-base font-medium text-gray-700 text-left w-full">Last Name</label>
+    <input
+      type="text"
+      name="lastname"
+      id="lastname"
+      placeholder="Enter your last name"
+      required
+      class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-black focus:ring-0 focus:outline-none outline-none rounded-none shadow-none"
+      style="outline: none; box-shadow: none;"
+    />
+  </div>
+  <div class="flex flex-col w-full">
+    <label for="business" class="mb-1 text-base font-medium text-gray-700 text-left w-full">Business Name</label>
+    <input
+      type="text"
+      name="business"
+      id="business"
+      placeholder="Enter your business name"
+      required
+      class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-black focus:ring-0 focus:outline-none outline-none rounded-none shadow-none"
+      style="outline: none; box-shadow: none;"
+    />
+  </div>
+  <div class="flex flex-col w-full">
+    <label for="position" class="mb-1 text-base font-medium text-gray-700 text-left w-full">Position</label>
+    <input
+      type="text"
+      name="position"
+      id="position"
+      placeholder="Enter your position"
+      required
+      class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-black focus:ring-0 focus:outline-none outline-none rounded-none shadow-none"
+      style="outline: none; box-shadow: none;"
+    />
+  </div>
+  <div class="flex flex-col w-full">
+    <label for="email" class="mb-1 text-base font-medium text-gray-700 text-left w-full">Email</label>
+    <input
+      type="email"
+      name="email"
+      id="email"
+      placeholder="Enter your email"
+      required
+      class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-black focus:ring-0 focus:outline-none outline-none rounded-none shadow-none"
+      style="outline: none; box-shadow: none;"
+    />
+  </div>
+
+  <div class="flex flex-col w-full">
+    <label for="referredBy" class="mb-1 text-base font-medium text-gray-700 text-left w-full"> Referred by </label>
+    <input
+      type="text"
+      name="referredBy"
+      id="referredBy"
+      required
+      placeholder="Enter the name of your referrer"
+      class="w-full px-3 py-2 border-0 border-b border-gray-300 focus:border-b-2 focus:border-black focus:ring-0 focus:outline-none outline-none rounded-none shadow-none bg-white text-gray-900"
+      style="outline: none; box-shadow: none;"
+    />
+  </div>
+
+  <button
+    type="submit"
+    class="w-full max-w-xs mx-auto h-12 bg-black text-white py-2 px-4 font-semibold border border-transparent hover:bg-white hover:text-black hover:border-black transition-colors"
+  >
+    Request Invitation
+  </button>
+  <div id="form-message" class="text-center mt-4 text-base"></div>
+  <script set:html={jsGlobals} />
+</form>
+<script is:inline>
+  /* eslint-disable */
+  // @ts-nocheck
+  document.addEventListener('astro:page-load', () => {
+    const form = document.getElementById('invitation-form');
+    const messageDiv = document.getElementById('form-message');
+    if (!form || !messageDiv) return;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      messageDiv.textContent = '';
+      messageDiv.className = 'text-center mt-4 text-base';
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+
+      try {
+        const formData = new FormData(form);
+        if (window.eventName !== null) {
+          formData.append('eventName', window.eventName);
+        }
+        const res = await fetch(`${origin}/api/save-invitation-request`, {
+          method: 'POST',
+          body: formData,
+        });
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {}
+
+        if (res.ok && data && data.success) {
+          messageDiv.textContent = 'Invitation request sent successfully!';
+          messageDiv.className = 'text-center mt-4 text-base text-green-600';
+          form.reset();
+        } else if (res.status === 409 || (data && data.code === 'DUPLICATE_EMAIL')) {
+          messageDiv.textContent = 'You have already requested an invitation for the BH Fashion Show with this email.';
+          messageDiv.className = 'text-center mt-4 text-base text-red-600';
+        } else {
+          messageDiv.textContent = (data && data.error) || 'There was an error submitting your request.';
+          messageDiv.className = 'text-center mt-4 text-base text-red-600';
+        }
+      } catch (err) {
+        messageDiv.textContent = 'There was an error submitting your request.';
+        messageDiv.className = 'text-center mt-4 text-base text-red-600';
+      } finally {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
+      }
+    });
+  });
+</script>

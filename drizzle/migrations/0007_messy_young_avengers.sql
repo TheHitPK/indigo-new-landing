@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ALTER COLUMN "tickets_quantity" DROP DEFAULT;
